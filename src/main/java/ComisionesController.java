@@ -17,6 +17,9 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.util.prefs.Preferences;
+
+import javafx.scene.control.CheckBox;
 
 public class ComisionesController {
 
@@ -83,14 +86,25 @@ public class ComisionesController {
     @FXML
     private Label labelMensaje;
 
+    @FXML
+    private CheckBox checkMostrarProgreso;
+
     private final ObservableList<Comision> listaComisiones = FXCollections.observableArrayList();
     private final ComisionRepository repositorio = new ComisionRepository();
     private int contadorId = 1;
+    private final Preferences preferencias = Preferences.userRoot().node("gestor-comisiones");
 
     @FXML
     public void initialize() {
         configurarColumnas();
         configurarSelectorDivisa();
+        boolean mostrar = preferencias.getBoolean("mostrarProgreso", true);
+        checkMostrarProgreso.setSelected(mostrar);
+
+        checkMostrarProgreso.selectedProperty().addListener((observable, valorAnterior, valorNuevo) ->{
+           preferencias.putBoolean("mostrarProgreso", valorNuevo); 
+        });
+        colProgreso.visibleProperty().bind(checkMostrarProgreso.selectedProperty());
 
         List<Comision> guardadas = repositorio.cargarComisiones();
         listaComisiones.setAll(guardadas);
