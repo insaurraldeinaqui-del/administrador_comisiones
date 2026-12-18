@@ -9,6 +9,7 @@ Aplicación de escritorio para que artistas gestionen sus comisiones: qué traba
 - Crear comisiones con cliente, título, precio total, divisa y fecha límite.
 - Registrar pagos parciales o totales sobre una comisión.
 - Calcular automáticamente el porcentaje pagado.
+- Mostrar u ocultar la columna de porcentaje de pago a voluntad (la elección se recuerda).
 - Cambiar el estado de la comisión según los pagos y la entrega.
 - Eliminar comisiones (con confirmación).
 - Guardar todo en un archivo JSON local, sin necesidad de base de datos ni conexión.
@@ -51,7 +52,9 @@ java -jar target/gestor-comisiones-1.0-SNAPSHOT.jar
 
 El JAR generado incluye todas las dependencias (se arma con `maven-shade-plugin`). La clase de entrada es `MainLauncher`, que existe para evitar problemas al ejecutar aplicaciones JavaFX desde un JAR.
 
-También se puede abrir el proyecto en un IDE (NetBeans, IntelliJ, etc.) y ejecutar `MainLauncher` o `Main`.
+También se puede abrir el proyecto en un IDE (VS Code, NetBeans, IntelliJ, etc.) y ejecutar `MainLauncher`.
+
+> No ejecutes `Main` directamente: como hereda de `Application`, Java exige JavaFX en el module path y falla con el error *"JavaFX runtime components are missing"*. `MainLauncher` evita ese problema.
 
 ## Cómo se usa
 
@@ -59,6 +62,7 @@ También se puede abrir el proyecto en un IDE (NetBeans, IntelliJ, etc.) y ejecu
 2. **Registrar un pago:** seleccioná una fila de la tabla, escribí el monto abajo y presioná **Registrar pago**. El monto pagado nunca supera el precio total.
 3. **Marcar como entregada:** con la comisión ya pagada y seleccionada, presioná **Marcar entregada**.
 4. **Eliminar:** seleccioná la fila y presioná **Eliminar**. Pide confirmación y no se puede deshacer.
+5. **Mostrar u ocultar el porcentaje de pago:** usá el casillero **Mostrar porcentaje de pago** de la parte inferior. Al destildarlo, la columna *Progreso* desaparece de la tabla; al tildarlo, vuelve a aparecer.
 
 Los montos aceptan punto o coma como separador decimal (`1500.50` o `1500,50`).
 
@@ -89,6 +93,12 @@ Ejemplo de una entrada:
 El progreso (%) y si está pagada se calculan al vuelo, no se guardan en el archivo.
 
 > El `comisiones.json` que está en la raíz del repositorio es solo un ejemplo. La aplicación lee y escribe el de la carpeta personal del usuario.
+
+## Preferencias
+
+La opción de mostrar u ocultar el porcentaje de pago se guarda automáticamente con `java.util.prefs.Preferences`, separada del archivo de comisiones. Al volver a abrir la app, se mantiene la última elección. Por defecto, el porcentaje se muestra.
+
+Estas preferencias las guarda Java en el sistema de cada usuario (en Linux, dentro de `~/.java/.userPrefs`), por lo que no hay que borrar ni editar nada a mano.
 
 ## Estructura del proyecto
 
@@ -122,6 +132,7 @@ El progreso (%) y si está pagada se calculan al vuelo, no se guardan en el arch
 - Filtrar y ordenar por estado, cliente o fecha.
 - Avisos de fechas límite cercanas.
 - Totales por divisa.
+- Permitir ocultar también otras columnas (por ejemplo, Divisa).
 
 ## Autor
 
